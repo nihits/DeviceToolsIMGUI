@@ -868,7 +868,7 @@ namespace Anexas.DeviceTools
                     labelStyle.fontSize = fontSize / 2;
                     bool oldStretchWidth = labelStyle.stretchWidth;
                     labelStyle.stretchWidth = true;
-                    GUILayout.Label("Device Hierarchy v1.0.0 \u00A9 2026 Nihit Saxena, All Rights Reserved.");
+                    GUILayout.Label("Device Hierarchy v1.1.0 \u00A9 2026 Anexas, All Rights Reserved.");
                     labelStyle.stretchWidth = oldStretchWidth;
                     labelStyle.fontSize = oldFontSize;
                     GUILayout.Label("FPS");
