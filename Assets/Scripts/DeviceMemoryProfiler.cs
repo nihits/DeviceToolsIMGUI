@@ -665,7 +665,7 @@ namespace Anexas.DeviceTools
                     GUILayout.Space(horizontalPadding);
                     int oldFontSize = labelStyle.fontSize;
                     labelStyle.fontSize = fontSize / 2;
-                    GUILayout.Label("Device Memory Profiler v1.1.0 \u00A9 2026 Anexas, All Rights Reserved.");
+                    GUILayout.Label("Device Memory Profiler v1.1.1 \u00A9 2026 Anexas, All Rights Reserved.");
                     labelStyle.fontSize = oldFontSize;
                 }
             }
