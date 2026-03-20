@@ -295,6 +295,7 @@ namespace Anexas.DeviceTools
 
                                             _currentGameObject = null;
                                             _currentComponent = null;
+                                            _showUntilRecursion = 0;
                                             goto ResetStylesAndReturn;
                                         }
                                     }
@@ -328,6 +329,7 @@ namespace Anexas.DeviceTools
 
                                         _currentGameObject = null;
                                         _currentComponent = null;
+                                        _showUntilRecursion = 0;
                                         goto ResetStylesAndReturn;
                                     }
                                 }
@@ -364,6 +366,7 @@ namespace Anexas.DeviceTools
 
                                             _currentGameObject = null;
                                             _currentComponent = null;
+                                            _showUntilRecursion = 0;
                                             goto ResetStylesAndReturn;
                                         }
                                         buttonStyle.fixedWidth = 0;
@@ -434,6 +437,7 @@ namespace Anexas.DeviceTools
                                             SelectGameObject(true);
 
                                             _currentComponent = null;
+                                            _showUntilRecursion = 0;
                                             goto ResetStylesAndReturn;
                                         }
                                         buttonStyle.fixedWidth = 0;
@@ -471,6 +475,7 @@ namespace Anexas.DeviceTools
 
                                             _currentGameObject = null;
                                             _currentComponent = null;
+                                            _showUntilRecursion = 0;
                                             goto ResetStylesAndReturn;
                                         }
                                         buttonStyle.fixedWidth = 0;
@@ -517,6 +522,7 @@ namespace Anexas.DeviceTools
                                                     SelectGameObject(true);
 
                                                     _currentComponent = null;
+                                                    _showUntilRecursion = 0;
                                                     goto ResetStylesAndReturn;
                                                 }
                                                 buttonStyle.fixedWidth = 0;
@@ -649,6 +655,7 @@ namespace Anexas.DeviceTools
                                                         SelectGameObject(true);
 
                                                         _currentComponent = null;
+                                                        _showUntilRecursion = 0;
                                                         goto ResetStylesAndReturn;
                                                     }
                                                     buttonStyle.fixedWidth = 0;
@@ -782,6 +789,7 @@ namespace Anexas.DeviceTools
                                                             else
                                                             {
                                                                 _currentComponent = null;
+                                                                _showUntilRecursion = 0;
                                                             }
                                                             goto ResetStylesAndReturn;
                                                         }
@@ -974,7 +982,10 @@ namespace Anexas.DeviceTools
                         var ret = FrameTimingManager.GetLatestTimings((uint)_FrameTimings.Length, _FrameTimings);
                         if (ret > 0)
                         {
-                            _fpsCounter._fpsFrameTime = (float) (1000.0 / _FrameTimings[0].cpuFrameTime);
+                            float largerFrameTime = (float) ((_FrameTimings[0].cpuFrameTime > _FrameTimings[0].gpuFrameTime)
+                                ? _FrameTimings[0].cpuFrameTime
+                                : _FrameTimings[0].gpuFrameTime);
+                            _fpsCounter._fpsFrameTime = (float) (1000.0 / largerFrameTime);
                             _fpsCounter._cpuFrameTime = (float) _FrameTimings[0].cpuFrameTime;
                             _fpsCounter._gpuFrameTime = (float) _FrameTimings[0].gpuFrameTime;
                         }
