@@ -898,14 +898,55 @@ namespace Anexas.DeviceTools
 
                 if (_showFPS)
                 {
+                    Color oldColor = GUI.color;
+
+                    int oldPaddingLeft = labelStyle.padding.left;
+                    int oldPaddingRight = labelStyle.padding.right;
+
+                    labelStyle.padding.right = 0;
+                    GUILayout.Label("FPS:");
+                    labelStyle.padding.left = 0;
+
                     if (FrameTimingManager.IsFeatureEnabled())
                     {
-                        GUILayout.Label(string.Format("FPS:{0,5:0.0}, CPU:{1,5:0.0}ms, GPU:{2,5:0.0}ms", _fpsCounter._fpsFrameTime, _fpsCounter._cpuFrameTime, _fpsCounter._gpuFrameTime));
+                        //GUILayout.Label(string.Format("FPS:{0,5:0.0}, CPU:{1,5:0.0}ms, GPU:{2,5:0.0}ms", _fpsCounter._fpsFrameTime, _fpsCounter._cpuFrameTime, _fpsCounter._gpuFrameTime));
+
+                        GUI.color = _fpsCounter._fpsFrameTimeColor;
+                        GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._fpsFrameTime));
+                        GUI.color = oldColor;
+
+                        GUILayout.Label(", CPU:");
+
+                        GUI.color = _fpsCounter._cpuFrameTimeColor;
+                        GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._cpuFrameTime));
+                        GUI.color = oldColor;
+
+                        GUILayout.Label("ms, GPU:");
+
+                        GUI.color = _fpsCounter._gpuFrameTimeColor;
+                        GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._gpuFrameTime));
+                        GUI.color = oldColor;
                     }
                     else
                     {
-                        GUILayout.Label(string.Format("FPS:{0,5:0.0}, CPU:{1,5:0.0}ms", _fpsCounter._FPS, 1000.0f/_fpsCounter._FPS));
+                        //GUILayout.Label(string.Format("FPS:{0,5:0.0}, CPU:{1,5:0.0}ms", _fpsCounter._FPS, 1000.0f/_fpsCounter._FPS));
+
+                        Color fpsColor = _fpsCounter._FPSColor;
+
+                        GUI.color = fpsColor;
+                        GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._FPS));
+                        GUI.color = oldColor;
+
+                        GUILayout.Label(", CPU:");
+
+                        GUI.color = fpsColor;
+                        GUILayout.Label(string.Format("{0,5:0.0}", 1000.0f / _fpsCounter._FPS));
+                        GUI.color = oldColor;
                     }
+
+                    labelStyle.padding.right = oldPaddingRight;
+                    GUILayout.Label("ms");
+                    labelStyle.padding.left = oldPaddingLeft;
 
                     bool vSyncEnabled = GUILayout.Toggle(QualitySettings.vSyncCount > 0, string.Empty);
                     if (vSyncEnabled)
@@ -927,7 +968,6 @@ namespace Anexas.DeviceTools
                         Application.targetFrameRate = 1000;
                     }
 
-                    Color oldColor = GUI.color;
                     if (QualitySettings.vSyncCount == 0)
                     {
                         GUI.color = Color.gray;
@@ -948,6 +988,46 @@ namespace Anexas.DeviceTools
             GUI.skin.verticalScrollbarThumb = verticalScrollbarThumbStyle_Backup;
         }
 
+        Color GetFPSColor(float fpsValue)
+        {
+            if (fpsValue >= 500.0f)
+            {
+                return Color.magenta;
+            }
+            else if (fpsValue >= 200.0f)
+            {
+                return Color.Lerp(Color.blueViolet, Color.magenta, (fpsValue - 200.0f)/300.0f);
+            }
+            else if (fpsValue >= 100.0f)
+            {
+                return Color.Lerp(Color.cyan, Color.blueViolet, (fpsValue - 100.0f)/100.0f);
+            }
+            else if (fpsValue >= 60.0f)
+            {
+                return Color.Lerp(Color.green, Color.cyan, (fpsValue - 60.0f)/40.0f);
+            }
+            else if (fpsValue >= 30.0f)
+            {
+                return Color.Lerp(Color.yellow, Color.green, (fpsValue - 30.0f)/30.0f);
+            }
+            else if (fpsValue >= 20.0f)
+            {
+                return Color.Lerp(Color.orange, Color.yellow, (fpsValue - 20.0f)/10.0f);
+            }
+            else if (fpsValue >= 15.0f)
+            {
+                return Color.Lerp(Color.orangeRed, Color.orange, (fpsValue - 10.0f)/5.0f);
+            }
+            else if (fpsValue >= 10.0f)
+            {
+                return Color.Lerp(Color.red, Color.orangeRed, (fpsValue - 10.0f)/5.0f);
+            }
+            else
+            {
+                return Color.red;
+            }
+        }
+
         static private string LEFT_HEADED_ARROW = "\u2B60";
         static private string RIGHT_HEADED_ARROW = "\u2B62";
 
@@ -957,9 +1037,13 @@ namespace Anexas.DeviceTools
             public float _nextCheckTime = 0.0f;
             public int _frameCount = 0;
             public float _FPS = 0.0f;
+            public Color _FPSColor = Color.white;
             public float _fpsFrameTime = 0.0f;
+            public Color _fpsFrameTimeColor = Color.white;
             public float _cpuFrameTime = 0.0f;
+            public Color _cpuFrameTimeColor = Color.white;
             public float _gpuFrameTime = 0.0f;
+            public Color _gpuFrameTimeColor = Color.white;
         }
 
         private bool _showFPS = false;
@@ -985,13 +1069,40 @@ namespace Anexas.DeviceTools
                             float largerFrameTime = (float) ((_FrameTimings[0].cpuFrameTime > _FrameTimings[0].gpuFrameTime)
                                 ? _FrameTimings[0].cpuFrameTime
                                 : _FrameTimings[0].gpuFrameTime);
-                            _fpsCounter._fpsFrameTime = (float) (1000.0 / largerFrameTime);
+                            if (largerFrameTime > 0.0f)
+                            {
+                                _fpsCounter._fpsFrameTime = (float) (1000.0f / largerFrameTime);
+                                _fpsCounter._fpsFrameTimeColor = GetFPSColor(_fpsCounter._fpsFrameTime);
+                            }
+                            else
+                            {
+                                _fpsCounter._fpsFrameTimeColor = Color.white;
+                            }
+
                             _fpsCounter._cpuFrameTime = (float) _FrameTimings[0].cpuFrameTime;
+                            if (_fpsCounter._cpuFrameTime > 0.0f)
+                            {
+                                _fpsCounter._cpuFrameTimeColor = GetFPSColor(1000.0f / _fpsCounter._cpuFrameTime);
+                            }
+                            else
+                            {
+                                _fpsCounter._cpuFrameTimeColor = Color.white;
+                            }
+
                             _fpsCounter._gpuFrameTime = (float) _FrameTimings[0].gpuFrameTime;
+                            if (_fpsCounter._gpuFrameTime > 0.0f)
+                            {
+                                _fpsCounter._gpuFrameTimeColor = GetFPSColor(1000.0f / _fpsCounter._gpuFrameTime);
+                            }
+                            else
+                            {
+                                _fpsCounter._gpuFrameTimeColor = Color.white;
+                            }
                         }
                     }
 
                     _fpsCounter._FPS = (float)(_fpsCounter._frameCount / FPSCounter.MEASURE_TIME);
+                    _fpsCounter._FPSColor = GetFPSColor(_fpsCounter._FPS);
                     _fpsCounter._frameCount = 0;
                     _fpsCounter._nextCheckTime = Time.realtimeSinceStartup + FPSCounter.MEASURE_TIME;
                 }
