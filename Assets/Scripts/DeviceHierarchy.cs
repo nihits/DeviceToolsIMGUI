@@ -46,6 +46,7 @@ namespace Anexas.DeviceTools
         }
 
         private bool _minimize = false;
+        private bool _minFPSVertical = false;
 
         static private Scene EMPTY_SCENE = new Scene();
 
@@ -206,6 +207,60 @@ namespace Anexas.DeviceTools
 
             GUILayout.Space(verticalPadding);
 
+            using (var horizontalScope = new GUILayout.HorizontalScope("box"))
+            {
+                GUILayout.Space(horizontalPadding);
+
+                Color oldColor = GUI.color;
+                GUI.color = Color.softRed;
+                _show = GUILayout.Toggle(_show, string.Empty);
+                GUI.color = oldColor;
+                if (!_show)
+                {
+                    SelectGameObject(false);
+                    _oldGameObjectMaterialProperties.Clear();
+                    QualitySettings.vSyncCount = _originalVSync;
+                    Application.targetFrameRate = _originalTargetFrameRate;
+                    _minimize = false;
+                    goto ResetStylesAndReturn;
+                }
+
+                FontStyle oldFontStyle = labelStyle.fontStyle;
+                labelStyle.fontStyle = FontStyle.Bold;
+                GUILayout.Label("\u24BD");
+                labelStyle.fontStyle = oldFontStyle;
+
+                GUI.color = Color.yellow;
+                _minimize = !GUILayout.Toggle(!_minimize, string.Empty);
+                GUI.color = oldColor;
+
+                if (_minimize)
+                {
+                    goto ShowFooterAndReturn;
+                }
+
+                labelStyle.fontStyle = FontStyle.Bold;
+                bool oldStretchWidth = labelStyle.stretchWidth;
+                labelStyle.stretchWidth = true;
+                GUILayout.Label("Hierarchy");
+                labelStyle.stretchWidth = oldStretchWidth;
+                labelStyle.fontStyle = oldFontStyle;
+
+                oldColor = GUI.color;
+                if (_showCurrentGameObjectInColor)
+                {
+                    GUI.color = CURRENT_GAME_OBJECT_COLOR;
+                }
+                bool showCurrentGameObjectInColorNow = GUILayout.Toggle(_showCurrentGameObjectInColor, string.Empty);
+                GUI.color = oldColor;
+                GUILayout.Label("Show Selected");
+                if (showCurrentGameObjectInColorNow != _showCurrentGameObjectInColor)
+                {
+                    _showCurrentGameObjectInColor = showCurrentGameObjectInColorNow;
+                    SelectGameObject(showCurrentGameObjectInColorNow);
+                }
+            }
+
             using (var scrollViewScope = new GUILayout.ScrollViewScope(_scrollPosition))
             {
                 _scrollPosition = scrollViewScope.scrollPosition;
@@ -213,60 +268,6 @@ namespace Anexas.DeviceTools
                 // COL 1
                 using (var verticalScopeRoot = new GUILayout.VerticalScope("box"))
                 {
-                    using (var horizontalScope = new GUILayout.HorizontalScope("box"))
-                    {
-                        GUILayout.Space(horizontalPadding);
-
-                        Color oldColor = GUI.color;
-                        GUI.color = Color.softRed;
-                        _show = GUILayout.Toggle(_show, string.Empty);
-                        GUI.color = oldColor;
-                        if (!_show)
-                        {
-                            SelectGameObject(false);
-                            _oldGameObjectMaterialProperties.Clear();
-                            QualitySettings.vSyncCount = _originalVSync;
-                            Application.targetFrameRate = _originalTargetFrameRate;
-                            _minimize = false;
-                            goto ResetStylesAndReturn;
-                        }
-
-                        FontStyle oldFontStyle = labelStyle.fontStyle;
-                        labelStyle.fontStyle = FontStyle.Bold;
-                        GUILayout.Label("\u24BD");
-                        labelStyle.fontStyle = oldFontStyle;
-
-                        GUI.color = Color.yellow;
-                        _minimize = !GUILayout.Toggle(!_minimize, string.Empty);
-                        GUI.color = oldColor;
-
-                        if (_minimize)
-                        {
-                            goto ResetStylesAndReturn;
-                        }
-
-                        labelStyle.fontStyle = FontStyle.Bold;
-                        bool oldStretchWidth = labelStyle.stretchWidth;
-                        labelStyle.stretchWidth = true;
-                        GUILayout.Label("Hierarchy");
-                        labelStyle.stretchWidth = oldStretchWidth;
-                        labelStyle.fontStyle = oldFontStyle;
-
-                        oldColor = GUI.color;
-                        if (_showCurrentGameObjectInColor)
-                        {
-                            GUI.color = CURRENT_GAME_OBJECT_COLOR;
-                        }
-                        bool showCurrentGameObjectInColorNow = GUILayout.Toggle(_showCurrentGameObjectInColor, string.Empty);
-                        GUI.color = oldColor;
-                        GUILayout.Label("Show Selected");
-                        if (showCurrentGameObjectInColorNow != _showCurrentGameObjectInColor)
-                        {
-                            _showCurrentGameObjectInColor = showCurrentGameObjectInColorNow;
-                            SelectGameObject(showCurrentGameObjectInColorNow);
-                        }
-                    }
-
                     float treeButtonWidth = fontSize * 2;
 
                     // 1A: ALL SCENES CLOSED
@@ -867,10 +868,12 @@ namespace Anexas.DeviceTools
                     }
                 }
             }
+
+        ShowFooterAndReturn:
             using (var horizontalScope = new GUILayout.HorizontalScope("box"))
             {
                 GUILayout.Space(horizontalPadding);
-                if (!_showFPS)
+                if (!_showFPS && !_minimize)
                 {
                     int oldFontSize = labelStyle.fontSize;
                     labelStyle.fontSize = fontSize / 2;
@@ -879,11 +882,17 @@ namespace Anexas.DeviceTools
                     GUILayout.Label("Device Hierarchy v1.1.6 \u00A9 2026 Anexas, All Rights Reserved.");
                     labelStyle.stretchWidth = oldStretchWidth;
                     labelStyle.fontSize = oldFontSize;
+                }
+
+                if (!_showFPS)
+                {
                     GUILayout.Label("FPS");
                 }
 
                 float oldFixedWidth = buttonStyle.fixedWidth;
+                float oldFixedHeight = buttonStyle.fixedHeight;
                 buttonStyle.fixedWidth = buttonStyle.fontSize;
+                buttonStyle.fixedHeight = buttonStyle.fontSize;
                 string buttonString = _showFPS ? LEFT_HEADED_ARROW : RIGHT_HEADED_ARROW;
                 if (GUILayout.Button(buttonString))
                 {
@@ -894,87 +903,121 @@ namespace Anexas.DeviceTools
                         Application.targetFrameRate = _originalTargetFrameRate;
                     }
                 }
-                buttonStyle.fixedWidth = oldFixedWidth;
 
                 if (_showFPS)
                 {
+                    if (_minimize && _minFPSVertical)
+                    {
+                        GUILayout.BeginVertical();
+                    }
+
                     Color oldColor = GUI.color;
 
                     int oldPaddingLeft = labelStyle.padding.left;
                     int oldPaddingRight = labelStyle.padding.right;
 
                     labelStyle.padding.right = 0;
-                    GUILayout.Label("FPS:");
                     labelStyle.padding.left = 0;
 
                     if (FrameTimingManager.IsFeatureEnabled())
                     {
-                        //GUILayout.Label(string.Format("FPS:{0,5:0.0}, CPU:{1,5:0.0}ms, GPU:{2,5:0.0}ms", _fpsCounter._fpsFrameTime, _fpsCounter._cpuFrameTime, _fpsCounter._gpuFrameTime));
+                        using (var horizontalScope1 = new GUILayout.HorizontalScope("box"))
+                        {
+                            GUILayout.Label("FPS:");
+                            GUI.color = _fpsCounter._fpsFrameTimeColor;
+                            GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._fpsFrameTime));
+                            GUI.color = oldColor;
+                        }
 
-                        GUI.color = _fpsCounter._fpsFrameTimeColor;
-                        GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._fpsFrameTime));
-                        GUI.color = oldColor;
+                        using (var horizontalScope1 = new GUILayout.HorizontalScope("box"))
+                        {
+                            GUILayout.Label("CPU:");
+                            GUI.color = _fpsCounter._cpuFrameTimeColor;
+                            GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._cpuFrameTime));
+                            GUI.color = oldColor;
+                            GUILayout.Label("ms");
+                        }
 
-                        GUILayout.Label(", CPU:");
-
-                        GUI.color = _fpsCounter._cpuFrameTimeColor;
-                        GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._cpuFrameTime));
-                        GUI.color = oldColor;
-
-                        GUILayout.Label("ms, GPU:");
-
-                        GUI.color = _fpsCounter._gpuFrameTimeColor;
-                        GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._gpuFrameTime));
-                        GUI.color = oldColor;
+                        using (var horizontalScope1 = new GUILayout.HorizontalScope("box"))
+                        {
+                            GUILayout.Label("GPU:");
+                            GUI.color = _fpsCounter._gpuFrameTimeColor;
+                            GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._gpuFrameTime));
+                            GUI.color = oldColor;
+                            GUILayout.Label("ms");
+                        }
                     }
                     else
                     {
-                        //GUILayout.Label(string.Format("FPS:{0,5:0.0}, CPU:{1,5:0.0}ms", _fpsCounter._FPS, 1000.0f/_fpsCounter._FPS));
-
                         Color fpsColor = _fpsCounter._FPSColor;
 
-                        GUI.color = fpsColor;
-                        GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._FPS));
-                        GUI.color = oldColor;
+                        using (var horizontalScope1 = new GUILayout.HorizontalScope("box"))
+                        {
+                            GUILayout.Label("FPS:");
+                            GUI.color = fpsColor;
+                            GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._FPS));
+                            GUI.color = oldColor;
+                        }
 
-                        GUILayout.Label(", CPU:");
-
-                        GUI.color = fpsColor;
-                        GUILayout.Label(string.Format("{0,5:0.0}", 1000.0f / _fpsCounter._FPS));
-                        GUI.color = oldColor;
+                        using (var horizontalScope1 = new GUILayout.HorizontalScope("box"))
+                        {
+                            GUILayout.Label("CPU:");
+                            GUI.color = fpsColor;
+                            GUILayout.Label(string.Format("{0,5:0.0}", 1000.0f / _fpsCounter._FPS));
+                            GUI.color = oldColor;
+                            GUILayout.Label("ms");
+                        }
                     }
 
                     labelStyle.padding.right = oldPaddingRight;
-                    GUILayout.Label("ms");
                     labelStyle.padding.left = oldPaddingLeft;
 
-                    bool vSyncEnabled = GUILayout.Toggle(QualitySettings.vSyncCount > 0, string.Empty);
-                    if (vSyncEnabled)
+                    using (var horizontalScope1 = new GUILayout.HorizontalScope("box"))
                     {
-                        if (_originalVSync > 0)
+                        bool vSyncEnabled = GUILayout.Toggle(QualitySettings.vSyncCount > 0, string.Empty);
+                        if (vSyncEnabled)
                         {
-                            QualitySettings.vSyncCount = _originalVSync;
+                            if (_originalVSync > 0)
+                            {
+                                QualitySettings.vSyncCount = _originalVSync;
+                            }
+                            else
+                            {
+                                QualitySettings.vSyncCount = 1;
+                            }
+
+                            Application.targetFrameRate = _originalTargetFrameRate;
                         }
                         else
                         {
-                            QualitySettings.vSyncCount = 1;
+                            QualitySettings.vSyncCount = 0;
+                            Application.targetFrameRate = 1000;
                         }
 
-                        Application.targetFrameRate = _originalTargetFrameRate;
-                    }
-                    else
-                    {
-                        QualitySettings.vSyncCount = 0;
-                        Application.targetFrameRate = 1000;
+                        if (QualitySettings.vSyncCount == 0)
+                        {
+                            GUI.color = Color.gray;
+                        }
+                        GUILayout.Label("VSync");
+                        GUI.color = oldColor;
+
+                        if (_minimize)
+                        {
+                            buttonString = _minFPSVertical ? NORTH_EAST_ARROW : SOUTH_WEST_ARROW;
+                            if (GUILayout.Button(buttonString))
+                            {
+                                _minFPSVertical = !_minFPSVertical;
+                            }
+                        }
                     }
 
-                    if (QualitySettings.vSyncCount == 0)
+                    if (_minimize && _minFPSVertical)
                     {
-                        GUI.color = Color.gray;
+                        GUILayout.EndVertical();
                     }
-                    GUILayout.Label("VSync");
-                    GUI.color = oldColor;
                 }
+                buttonStyle.fixedWidth = oldFixedWidth;
+                buttonStyle.fixedHeight = oldFixedHeight;
             }
 
         ResetStylesAndReturn:
@@ -1030,6 +1073,8 @@ namespace Anexas.DeviceTools
 
         static private string LEFT_HEADED_ARROW = "\u2B60";
         static private string RIGHT_HEADED_ARROW = "\u2B62";
+        static private string NORTH_EAST_ARROW = "\u2197";
+        static private string SOUTH_WEST_ARROW = "\u2199";
 
         private class FPSCounter
         {
