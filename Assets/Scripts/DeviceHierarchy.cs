@@ -906,11 +906,6 @@ namespace Anexas.DeviceTools
 
                 if (_showFPS)
                 {
-                    if (_minimize && _minFPSVertical)
-                    {
-                        GUILayout.BeginVertical();
-                    }
-
                     Color oldColor = GUI.color;
 
                     int oldPaddingLeft = labelStyle.padding.left;
@@ -919,9 +914,15 @@ namespace Anexas.DeviceTools
                     labelStyle.padding.right = 0;
                     labelStyle.padding.left = 0;
 
+                    bool extraPanels = _minimize && _minFPSVertical;
+                    if (extraPanels)
+                    {
+                        GUILayout.BeginVertical();
+                        GUILayout.BeginHorizontal();
+                    }
+
                     if (FrameTimingManager.IsFeatureEnabled())
                     {
-                        using (var horizontalScope1 = new GUILayout.HorizontalScope("box"))
                         {
                             GUILayout.Label("FPS:");
                             GUI.color = _fpsCounter._fpsFrameTimeColor;
@@ -929,29 +930,45 @@ namespace Anexas.DeviceTools
                             GUI.color = oldColor;
                         }
 
-                        using (var horizontalScope1 = new GUILayout.HorizontalScope("box"))
+                        if (extraPanels)
                         {
+                            GUILayout.EndHorizontal();
+                            GUILayout.BeginHorizontal();
                             GUILayout.Label("CPU:");
+                        }
+                        else
+                        {
+                            GUILayout.Label(" CPU:");
+                        }
+
+                        {
                             GUI.color = _fpsCounter._cpuFrameTimeColor;
                             GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._cpuFrameTime));
                             GUI.color = oldColor;
-                            GUILayout.Label("ms");
                         }
 
-                        using (var horizontalScope1 = new GUILayout.HorizontalScope("box"))
+                        if (extraPanels)
                         {
+                            GUILayout.Label("ms");
+                            GUILayout.EndHorizontal();
+                            GUILayout.BeginHorizontal();
                             GUILayout.Label("GPU:");
+                        }
+                        else
+                        {
+                            GUILayout.Label("ms GPU:");
+                        }
+
+                        {
                             GUI.color = _fpsCounter._gpuFrameTimeColor;
                             GUILayout.Label(string.Format("{0,5:0.0}", _fpsCounter._gpuFrameTime));
                             GUI.color = oldColor;
-                            GUILayout.Label("ms");
                         }
                     }
                     else
                     {
                         Color fpsColor = _fpsCounter._FPSColor;
 
-                        using (var horizontalScope1 = new GUILayout.HorizontalScope("box"))
                         {
                             GUILayout.Label("FPS:");
                             GUI.color = fpsColor;
@@ -959,20 +976,35 @@ namespace Anexas.DeviceTools
                             GUI.color = oldColor;
                         }
 
-                        using (var horizontalScope1 = new GUILayout.HorizontalScope("box"))
+                        if (extraPanels)
                         {
+                            GUILayout.EndHorizontal();
+                            GUILayout.BeginHorizontal();
                             GUILayout.Label("CPU:");
+                        }
+                        else
+                        {
+                            GUILayout.Label(" CPU:");
+                        }
+
+                        {
                             GUI.color = fpsColor;
                             GUILayout.Label(string.Format("{0,5:0.0}", 1000.0f / _fpsCounter._FPS));
                             GUI.color = oldColor;
-                            GUILayout.Label("ms");
                         }
                     }
 
-                    labelStyle.padding.right = oldPaddingRight;
-                    labelStyle.padding.left = oldPaddingLeft;
+                    if (extraPanels)
+                    {
+                        GUILayout.Label("ms");
+                        GUILayout.EndHorizontal();
+                        GUILayout.BeginHorizontal();
+                    }
+                    else
+                    {
+                        GUILayout.Label("ms ");
+                    }
 
-                    using (var horizontalScope1 = new GUILayout.HorizontalScope("box"))
                     {
                         bool vSyncEnabled = GUILayout.Toggle(QualitySettings.vSyncCount > 0, string.Empty);
                         if (vSyncEnabled)
@@ -1001,6 +1033,14 @@ namespace Anexas.DeviceTools
                         GUILayout.Label("VSync");
                         GUI.color = oldColor;
 
+                        if (extraPanels)
+                        {
+                            bool oldStretchWidth = labelStyle.stretchWidth;
+                            labelStyle.stretchWidth = true;
+                            GUILayout.Label(" ");
+                            labelStyle.stretchWidth = oldStretchWidth;
+                        }
+
                         if (_minimize)
                         {
                             buttonString = _minFPSVertical ? NORTH_EAST_ARROW : SOUTH_WEST_ARROW;
@@ -1011,10 +1051,14 @@ namespace Anexas.DeviceTools
                         }
                     }
 
-                    if (_minimize && _minFPSVertical)
+                    if (extraPanels)
                     {
+                        GUILayout.EndHorizontal();
                         GUILayout.EndVertical();
                     }
+
+                    labelStyle.padding.right = oldPaddingRight;
+                    labelStyle.padding.left = oldPaddingLeft;
                 }
                 buttonStyle.fixedWidth = oldFixedWidth;
                 buttonStyle.fixedHeight = oldFixedHeight;
