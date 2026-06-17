@@ -26,14 +26,17 @@ namespace Anexas.Test
                                         Touchscreen.current.primaryTouch.position.ReadValue(): 
                                             Mouse.current.position.ReadValue();
 
-                Ray ray = Camera.main.ScreenPointToRay(position);
-                RaycastHit hit;
-
-                if (Physics.Raycast(ray, out hit))
+                if (Camera.main != null)
                 {
-                    if (hit.collider.gameObject == gameObject)
+                    Ray ray = Camera.main.ScreenPointToRay(position);
+                    RaycastHit hit;
+
+                    if (Physics.Raycast(ray, out hit))
                     {
-                        ToggleDeviceHierarchy();
+                        if (hit.collider.gameObject == gameObject)
+                        {
+                            ToggleDeviceHierarchy();
+                        }
                     }
                 }
             }
