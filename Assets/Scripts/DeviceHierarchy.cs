@@ -1876,49 +1876,6 @@ namespace Anexas.DeviceTools
                                     GUILayout.Label("None (" + memberType.Name + ")");
                                 }
                             }
-                            /*
-                            //else if (memberType == typeof(ParticleSystem.MainModule))
-                            else if (IsTypeParticleSystemModule(memberType))
-                            {
-                                if (_showParticleSystemModuleIndex > ParticleSystemModulesCount)
-                                {
-                                    _showParticleSystemModuleIndex = ParticleSystemModulesCount;
-                                }
-
-                                int psmi = _particleSystemModulesDictionary.ContainsKey(memberType) ? _particleSystemModulesDictionary[memberType] : -1;
-                                if (psmi > -1)
-                                {
-                                    using (var verticalScopeModules = new GUILayout.VerticalScope("box"))
-                                    {
-                                        using (var horizontalScopeModule = new GUILayout.HorizontalScope("box"))
-                                        {
-                                            float oldFixedWidth = GUI.skin.button.fixedWidth;
-                                            GUI.skin.button.fixedWidth = GUI.skin.button.fontSize;
-                                            string particleSystemModuleButtonString = (_showParticleSystemModuleIndex == (psmi + 1) ? BLACK_DOWN_TRIANGLE : BLACK_RIGHT_TRIANGLE);
-                                            if (GUILayout.Button(particleSystemModuleButtonString))
-                                            {
-                                                if (_showParticleSystemModuleIndex == (psmi + 1))
-                                                {
-                                                    _showParticleSystemModuleIndex = 0;
-                                                }
-                                                else
-                                                {
-                                                    _showParticleSystemModuleIndex = psmi + 1;
-                                                }
-                                            }
-                                            GUI.skin.button.fixedWidth = oldFixedWidth;
-                                            GUILayout.Label(memberType.Name);
-                                        }
-
-                                        // do type check and call this again
-                                        if (_showParticleSystemModuleIndex == (psmi + 1))
-                                        {
-                                            ShowPropertiesAndFieldsForType(memberType, value, recursionLevel);
-                                        }
-                                    }
-                                }
-                            }
-                            */
                             else if (memberType == typeof(Matrix4x4)) // && memberType != obj.GetType()
                             {
                                 Matrix4x4 matrix4X4 = (Matrix4x4)value;
