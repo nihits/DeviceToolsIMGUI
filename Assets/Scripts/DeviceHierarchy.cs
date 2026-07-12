@@ -1199,6 +1199,7 @@ namespace Anexas.DeviceTools
         }
 
         private int _showClassIndex = 0;
+        private int _showVolumeComponentIndex = 0;
 
         private void ShowPropertiesAndFieldsForType(Type type, object obj, int recursionLevel)
         {
@@ -1729,22 +1730,46 @@ namespace Anexas.DeviceTools
                                     using (var verticalScopeVolumeProfile = new GUILayout.VerticalScope("box"))
                                     {
                                         GUILayout.Label(volumeProfile.name);
+
+                                        if (_showVolumeComponentIndex > volumeProfile.components.Count)
+                                        {
+                                            _showVolumeComponentIndex = volumeProfile.components.Count;
+                                        }
+
                                         // show every component separate
-                                        foreach (var component in volumeProfile.components)
+                                        for (int i = 0; i < volumeProfile.components.Count; i++)
                                         {
                                             using (var verticalScopeComponent = new GUILayout.VerticalScope("box"))
                                             {
+                                                VolumeComponent volumeComponent = volumeProfile.components.ElementAt(i);
                                                 using (var horizontalScopeItem = new GUILayout.HorizontalScope("box"))
                                                 {
-                                                    bool oldActive = component.active;
-                                                    component.active = (GUILayout.Toggle(oldActive, string.Empty));
-                                                    GUILayout.Label(component.name);
+
+                                                    float oldFixedWidth = GUI.skin.button.fixedWidth;
+                                                    GUI.skin.button.fixedWidth = GUI.skin.button.fontSize;
+                                                    string volumeComponentButtonString = (_showVolumeComponentIndex == (i + 1) ? BLACK_DOWN_TRIANGLE : BLACK_RIGHT_TRIANGLE);
+                                                    if (GUILayout.Button(volumeComponentButtonString))
+                                                    {
+                                                        if (_showVolumeComponentIndex == (i + 1))
+                                                        {
+                                                            _showVolumeComponentIndex = 0;
+                                                        }
+                                                        else
+                                                        {
+                                                            _showVolumeComponentIndex = i + 1;
+                                                        }
+                                                    }
+                                                    GUI.skin.button.fixedWidth = oldFixedWidth;
+
+                                                    bool oldActive = volumeComponent.active;
+                                                    volumeComponent.active = (GUILayout.Toggle(oldActive, string.Empty));
+                                                    GUILayout.Label(volumeComponent.name);
                                                 }
 
                                                 // do type check and call this again
-                                                if (component.active)
+                                                if (_showVolumeComponentIndex == (i + 1))
                                                 {
-                                                    ShowPropertiesAndFieldsForType(component.GetType(), component, recursionLevel);
+                                                    ShowPropertiesAndFieldsForType(volumeComponent.GetType(), volumeComponent, recursionLevel);
                                                 }
                                             }
                                         }
