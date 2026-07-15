@@ -23,6 +23,7 @@ namespace Anexas.DeviceTools
                 {
                     GameObject deviceHierarchy = new GameObject("DeviceHierarchy");
                     _instance = deviceHierarchy.AddComponent<DeviceHierarchy>();
+                    deviceHierarchy.hideFlags = HideFlags.HideInHierarchy;
                     GameObject.DontDestroyOnLoad(deviceHierarchy);
                 }
                 return _instance;
@@ -35,11 +36,20 @@ namespace Anexas.DeviceTools
             get { return _show; }
             set
             {
-                if (_show != value && value)
+                if (_show != value)
                 {
                     SelectGameObject(value);
-                    _originalVSync = QualitySettings.vSyncCount;
-                    _originalTargetFrameRate = Application.targetFrameRate;
+                    if (value)
+                    {
+                        _originalVSync = QualitySettings.vSyncCount;
+                        _originalTargetFrameRate = Application.targetFrameRate;
+                    }
+                    else
+                    {
+                        QualitySettings.vSyncCount = _originalVSync;
+                        Application.targetFrameRate = _originalTargetFrameRate;
+                    }
+                    _minimize = false;
                 }
                 _show = value;
             }
@@ -163,7 +173,7 @@ namespace Anexas.DeviceTools
 
             Cursor.lockState = CursorLockMode.None;
 
-            int fontSize = (UnityEngine.Device.Screen.width + UnityEngine.Device.Screen.height) / 75;
+            int fontSize = (int)((Screen.safeArea.width + Screen.safeArea.height) * (3.0f + Screen.safeArea.width/Screen.safeArea.height) / 300.0f);
 
             GUIStyle labelStyle = GUI.skin.label;
             GUIStyle labelStyle_Backup = new GUIStyle(labelStyle);
@@ -180,8 +190,8 @@ namespace Anexas.DeviceTools
             GUIStyle toggleStyle_Backup = new GUIStyle(toggleStyle);
             toggleStyle.fontSize = fontSize;
             toggleStyle.wordWrap = false;
-            toggleStyle.fixedWidth = fontSize;
-            toggleStyle.fixedHeight = fontSize;
+            toggleStyle.fixedWidth = fontSize * 1.5f;
+            toggleStyle.fixedHeight = fontSize * 1.5f;
             toggleStyle.border = new RectOffset(0, 0, 0, 0);
             toggleStyle.imagePosition = ImagePosition.ImageOnly;
             GUIStyle textFieldStyle = GUI.skin.textField;
@@ -218,7 +228,6 @@ namespace Anexas.DeviceTools
                 if (!_show)
                 {
                     SelectGameObject(false);
-                    _oldGameObjectMaterialProperties.Clear();
                     QualitySettings.vSyncCount = _originalVSync;
                     Application.targetFrameRate = _originalTargetFrameRate;
                     _minimize = false;
@@ -268,7 +277,7 @@ namespace Anexas.DeviceTools
                 // COL 1
                 using (var verticalScopeRoot = new GUILayout.VerticalScope("box"))
                 {
-                    float treeButtonWidth = fontSize * 2;
+                    float treeButtonWidth = fontSize * 1.5f;
 
                     // 1A: ALL SCENES CLOSED
                     if (_currentScene == EMPTY_SCENE || !_currentScene.IsValid() || string.IsNullOrEmpty(_currentScene.name))
@@ -297,6 +306,8 @@ namespace Anexas.DeviceTools
                                             _currentGameObject = null;
                                             _currentComponent = null;
                                             _showUntilRecursion = 0;
+                                            _showClassIndex = 0;
+                                            _showComponentHandlerExternalDetails = false;
                                             goto ResetStylesAndReturn;
                                         }
                                     }
@@ -331,6 +342,8 @@ namespace Anexas.DeviceTools
                                         _currentGameObject = null;
                                         _currentComponent = null;
                                         _showUntilRecursion = 0;
+                                        _showClassIndex = 0;
+                                        _showComponentHandlerExternalDetails = false;
                                         goto ResetStylesAndReturn;
                                     }
                                 }
@@ -368,6 +381,8 @@ namespace Anexas.DeviceTools
                                             _currentGameObject = null;
                                             _currentComponent = null;
                                             _showUntilRecursion = 0;
+                                            _showClassIndex = 0;
+                                            _showComponentHandlerExternalDetails = false;
                                             goto ResetStylesAndReturn;
                                         }
                                         buttonStyle.fixedWidth = 0;
@@ -388,60 +403,67 @@ namespace Anexas.DeviceTools
                                 for (int goIndex = 0; goIndex < gameObjects.Length; goIndex++)
                                 {
                                     GameObject gameObject = gameObjects[goIndex];
-                                    //1B2: SHOW ALL ROOT GAME OBJECTS
-                                    using (var horizontalScope = new GUILayout.HorizontalScope("box"))
+                                    if (gameObject != this.gameObject)
                                     {
-                                        GUILayout.Space(horizontalPadding);
-                                        GUILayout.Space(fontSize);
-
-                                        if (gameObject != this.gameObject)
+                                        //1B2: SHOW ALL ROOT GAME OBJECTS
+                                        using (var horizontalScope = new GUILayout.HorizontalScope("box"))
                                         {
-                                            gameObject.SetActive(GUILayout.Toggle(gameObject.activeSelf, string.Empty));
-                                        }
-                                        else
-                                        {
-                                            GUILayout.Space(fontSize);
-                                        }
+                                            GUILayout.Space(horizontalPadding);
+                                            GUILayout.Space(fontSize * 1.5f);
 
-                                        Color oldColor = GUI.color;
-                                        if (!gameObject.activeSelf)
-                                        {
-                                            GUI.color = Color.gray;
-                                        }
+                                            //if (gameObject != this.gameObject)
+                                            {
+                                                gameObject.SetActive(GUILayout.Toggle(gameObject.activeSelf, string.Empty));
+                                            }
+                                            /*
+                                            else
+                                            {
+                                                GUILayout.Space(fontSize * 1.5f);
+                                            }
+                                            */
 
-                                        bool hasChildren = gameObject.transform.childCount > 0;
-                                        if (hasChildren)
-                                        {
-                                            GUILayout.Label(BLACK_RIGHT_TRIANGLE);
-                                        }
-                                        else
-                                        {
-                                            GUILayout.Space(fontSize);
-                                        }
+                                            Color oldColor = GUI.color;
+                                            if (!gameObject.activeSelf)
+                                            {
+                                                GUI.color = Color.gray;
+                                            }
 
-                                        labelStyle.stretchWidth = true;
-                                        GUILayout.Label(gameObject.name);
-                                        labelStyle.stretchWidth = false;
+                                            bool hasChildren = gameObject.transform.childCount > 0;
+                                            if (hasChildren)
+                                            {
+                                                GUILayout.Label(BLACK_RIGHT_TRIANGLE);
+                                            }
+                                            else
+                                            {
+                                                GUILayout.Space(fontSize);
+                                            }
 
-                                        GUI.color = oldColor;
+                                            labelStyle.stretchWidth = true;
+                                            GUILayout.Label(gameObject.name);
+                                            labelStyle.stretchWidth = false;
 
-                                        buttonStyle.fixedWidth = treeButtonWidth;
-                                        if (GUILayout.Button(WHITE_RIGHT_TRIANGLE))
-                                        {
+                                            GUI.color = oldColor;
+
+                                            buttonStyle.fixedWidth = treeButtonWidth;
+                                            if (GUILayout.Button(WHITE_RIGHT_TRIANGLE))
+                                            {
+                                                buttonStyle.fixedWidth = 0;
+
+                                                SelectGameObject(false);
+                                                _oldGameObjectMaterialProperties.Clear();
+
+                                                _currentGameObject = gameObject;
+
+                                                SelectGameObject(true);
+
+                                                _currentComponent = null;
+                                                _showUntilRecursion = 0;
+                                                _showClassIndex = 0;
+                                                _showComponentHandlerExternalDetails = false;
+                                                goto ResetStylesAndReturn;
+                                            }
                                             buttonStyle.fixedWidth = 0;
-
-                                            SelectGameObject(false);
-                                            _oldGameObjectMaterialProperties.Clear();
-
-                                            _currentGameObject = gameObject;
-
-                                            SelectGameObject(true);
-
-                                            _currentComponent = null;
-                                            _showUntilRecursion = 0;
-                                            goto ResetStylesAndReturn;
                                         }
-                                        buttonStyle.fixedWidth = 0;
                                     }
                                 }
                             }
@@ -477,6 +499,8 @@ namespace Anexas.DeviceTools
                                             _currentGameObject = null;
                                             _currentComponent = null;
                                             _showUntilRecursion = 0;
+                                            _showClassIndex = 0;
+                                            _showComponentHandlerExternalDetails = false;
                                             goto ResetStylesAndReturn;
                                         }
                                         buttonStyle.fixedWidth = 0;
@@ -492,12 +516,10 @@ namespace Anexas.DeviceTools
                                         labelStyle.fontStyle = oldFontStyle;
                                     }
 
-                                    int indent = 0;
-
+                                    Stack<Transform> allParents = new Stack<Transform>();
                                     //1CHB: SHOW PARENT
                                     if (parentTransform)
                                     {
-                                        Stack<Transform> allParents = new Stack<Transform>();
                                         Transform ptPush = parentTransform;
                                         while (ptPush)
                                         {
@@ -505,10 +527,12 @@ namespace Anexas.DeviceTools
                                             ptPush = ptPush.parent;
                                         }
 
+                                        int indent = 0;
                                         foreach (Transform ptPop in allParents)
                                         {
                                             using (var horizontalScope = new GUILayout.HorizontalScope("box"))
                                             {
+                                                GUILayout.Space(fontSize * 1.5f * (1 + indent++));
                                                 // SHOW PARENT
                                                 buttonStyle.fixedWidth = treeButtonWidth;
                                                 if (GUILayout.Button(WHITE_LEFT_TRIANGLE))
@@ -524,11 +548,11 @@ namespace Anexas.DeviceTools
 
                                                     _currentComponent = null;
                                                     _showUntilRecursion = 0;
+                                                    _showClassIndex = 0;
+                                                    _showComponentHandlerExternalDetails = false;
                                                     goto ResetStylesAndReturn;
                                                 }
                                                 buttonStyle.fixedWidth = 0;
-
-                                                GUILayout.Space(fontSize * indent++);
 
                                                 Color oldColor = GUI.color;
                                                 if (!ptPop.gameObject.activeInHierarchy)
@@ -550,7 +574,7 @@ namespace Anexas.DeviceTools
                                     //1CHC: SHOW GAME OBJECT
                                     using (var horizontalScope = new GUILayout.HorizontalScope("box"))
                                     {
-                                        GUILayout.Space(fontSize);
+                                        GUILayout.Space(fontSize * 1.5f * (1 + allParents.Count));
 
                                         if (_currentGameObject != this.gameObject)
                                         {
@@ -558,10 +582,8 @@ namespace Anexas.DeviceTools
                                         }
                                         else
                                         {
-                                            GUILayout.Space(fontSize);
+                                            GUILayout.Space(fontSize * 1.5f);
                                         }
-
-                                        GUILayout.Space(fontSize * indent++);
 
                                         Color oldColor = GUI.color;
                                         if (!_currentGameObject.activeInHierarchy)
@@ -608,7 +630,7 @@ namespace Anexas.DeviceTools
                                                 GameObject gameObject = _currentGameObject.transform.GetChild(goIndex).gameObject;
                                                 using (var horizontalScope = new GUILayout.HorizontalScope("box"))
                                                 {
-                                                    GUILayout.Space(fontSize);
+                                                    GUILayout.Space(fontSize * 1.5f * (2 + allParents.Count));
 
                                                     if (gameObject != this.gameObject)
                                                     {
@@ -616,10 +638,8 @@ namespace Anexas.DeviceTools
                                                     }
                                                     else
                                                     {
-                                                        GUILayout.Space(fontSize);
+                                                        GUILayout.Space(fontSize * 1.5f);
                                                     }
-
-                                                    GUILayout.Space(fontSize * indent);
 
                                                     Color oldColor = GUI.color;
                                                     if (!gameObject.activeInHierarchy)
@@ -657,6 +677,8 @@ namespace Anexas.DeviceTools
 
                                                         _currentComponent = null;
                                                         _showUntilRecursion = 0;
+                                                        _showClassIndex = 0;
+                                                        _showComponentHandlerExternalDetails = false;
                                                         goto ResetStylesAndReturn;
                                                     }
                                                     buttonStyle.fixedWidth = 0;
@@ -673,36 +695,6 @@ namespace Anexas.DeviceTools
                                     labelStyle.fontStyle = FontStyle.Bold;
                                     GUILayout.Label("\u24D8 Inspector");
                                     labelStyle.fontStyle = oldFontStyle;
-                                    //2CIA: GAME OBJECT NAME
-                                    using (var horizontalScope = new GUILayout.HorizontalScope("box"))
-                                    {
-                                        if (_currentGameObject != this.gameObject)
-                                        {
-                                            _currentGameObject.SetActive(GUILayout.Toggle(_currentGameObject.activeSelf, string.Empty));
-                                        }
-                                        else
-                                        {
-                                            GUILayout.Space(fontSize);
-                                        }
-
-                                        Color oldColor = GUI.color;
-                                        if (!_currentGameObject.activeInHierarchy)
-                                        {
-                                            GUI.color = CURRENT_GAME_OBJECT_INACTIVE_COLOR;
-                                        }
-                                        else
-                                        {
-                                            GUI.color = CURRENT_GAME_OBJECT_ACTIVE_COLOR;
-                                        }
-
-                                        labelStyle.fontStyle = FontStyle.Bold;
-                                        labelStyle.stretchWidth = true;
-                                        GUILayout.Label(_currentGameObject.name);
-                                        labelStyle.stretchWidth = false;
-                                        labelStyle.fontStyle = oldFontStyle;
-
-                                        GUI.color = oldColor;
-                                    }
 
                                     //2CIB: COMPONENTS
                                     using (var componentsVerticalScope = new GUILayout.VerticalScope("box"))
@@ -726,7 +718,7 @@ namespace Anexas.DeviceTools
                                                         }
                                                         else
                                                         {
-                                                            GUILayout.Space(fontSize);
+                                                            GUILayout.Space(fontSize * 1.5f);
                                                         }
 
                                                         if (!behaviour.enabled)
@@ -744,10 +736,8 @@ namespace Anexas.DeviceTools
                                                     }
                                                     else
                                                     {
-                                                        GUILayout.Space(fontSize);
+                                                        GUILayout.Space(fontSize * 1.5f);
                                                     }
-
-                                                    GUILayout.Space(fontSize);
 
                                                     Color oldColor = GUI.color;
                                                     if (component == _currentComponent)
@@ -791,6 +781,8 @@ namespace Anexas.DeviceTools
                                                             {
                                                                 _currentComponent = null;
                                                                 _showUntilRecursion = 0;
+                                                                _showClassIndex = 0;
+                                                                _showComponentHandlerExternalDetails = false;
                                                             }
                                                             goto ResetStylesAndReturn;
                                                         }
@@ -834,7 +826,7 @@ namespace Anexas.DeviceTools
                                             }
                                             else
                                             {
-                                                GUILayout.Space(labelStyle.fontSize);
+                                                GUILayout.Space(labelStyle.fontSize * 1.5f);
                                             }
 
                                             Color oldColor = GUI.color;
@@ -873,19 +865,19 @@ namespace Anexas.DeviceTools
             using (var horizontalScope = new GUILayout.HorizontalScope("box"))
             {
                 GUILayout.Space(horizontalPadding);
-                if (!_showFPS && !_minimize)
-                {
-                    int oldFontSize = labelStyle.fontSize;
-                    labelStyle.fontSize = fontSize / 2;
-                    bool oldStretchWidth = labelStyle.stretchWidth;
-                    labelStyle.stretchWidth = true;
-                    GUILayout.Label("Device Hierarchy v1.1.14 \u00A9 2026 Anexas, All Rights Reserved.");
-                    labelStyle.stretchWidth = oldStretchWidth;
-                    labelStyle.fontSize = oldFontSize;
-                }
-
                 if (!_showFPS)
                 {
+                    if (!_minimize)
+                    {
+                        int oldFontSize = labelStyle.fontSize;
+                        labelStyle.fontSize = fontSize / 2;
+                        bool oldStretchWidth = labelStyle.stretchWidth;
+                        labelStyle.stretchWidth = true;
+                        GUILayout.Label("Device Hierarchy v1.1.14 \u00A9 2026 Anexas, All Rights Reserved.");
+                        labelStyle.stretchWidth = oldStretchWidth;
+                        labelStyle.fontSize = oldFontSize;
+                    }
+
                     GUILayout.Label("FPS");
                 }
 
@@ -1115,8 +1107,8 @@ namespace Anexas.DeviceTools
             }
         }
 
-        static private string LEFT_HEADED_ARROW = "\u2B60";
-        static private string RIGHT_HEADED_ARROW = "\u2B62";
+        static private string LEFT_HEADED_ARROW = "\u2190"; // "\u2B60";
+        static private string RIGHT_HEADED_ARROW = "\u2192"; // "\u2B62";
         static private string NORTH_EAST_ARROW = "\u2197";
         static private string SOUTH_WEST_ARROW = "\u2199";
 
@@ -1258,17 +1250,28 @@ namespace Anexas.DeviceTools
             {
                 GUIStyle labelStyle = GUI.skin.label;
 
+                if (recursionLevel > 1 && !(type.IsSubclassOf(typeof(VolumeComponent))) && !IsTypeParticleSystemModule(type))
+                {
+                    Color oldTypeColor = GUI.color;
+                    FontStyle oldTypeFontStyle = labelStyle.fontStyle;
+                    GUI.skin.label.fontStyle = FontStyle.Bold;
+                    GUI.color = Color.yellow;
+                    GUILayout.Label(type.Name);
+                    labelStyle.fontStyle = oldTypeFontStyle;
+                    GUI.color = oldTypeColor;
+                }
+
                 for (int i = 0; i < allBases.Count; i++)
                 {
                     Type currentType = allBases.ElementAt(i);
 
                     bool showDetails = _showClassIndex == i+1;
-                    using (var horizontalScope = new GUILayout.HorizontalScope("box"))
+                    if (recursionLevel == 1)
                     {
-                        if (recursionLevel == 1)
+                        using (var horizontalScope = new GUILayout.HorizontalScope("box"))
                         {
                             float oldFixedWidth = GUI.skin.button.fixedWidth;
-                            GUI.skin.button.fixedWidth = GUI.skin.button.fontSize;
+                            GUI.skin.button.fixedWidth = GUI.skin.button.fontSize * 1.5f;
                             string buttonString = (showDetails ? BLACK_DOWN_TRIANGLE : BLACK_RIGHT_TRIANGLE);
                             if (GUILayout.Button(buttonString))
                             {
@@ -1285,22 +1288,26 @@ namespace Anexas.DeviceTools
                                 }
                             }
                             GUI.skin.button.fixedWidth = oldFixedWidth;
+
+                            Color oldColor = GUI.color;
+
+                            if (currentType == _currentComponent.GetType())
+                            {
+                                GUI.color = CURRENT_COMPONENT_ENABLED_COLOR;
+                            }
+
+                            FontStyle oldFontStyle = labelStyle.fontStyle;
+                            if (showDetails)
+                            {
+                                labelStyle.fontStyle = FontStyle.Bold;
+                            }
+
+                            //GUILayout.Label(currentType.FullName);
+                            GUILayout.Label("{" + currentType.Name + "}");
+                            labelStyle.fontStyle = oldFontStyle;
+
+                            GUI.color = oldColor;
                         }
-
-                        Color oldColor = GUI.color;
-
-                        if (recursionLevel == 1 && currentType == _currentComponent.GetType())
-                        {
-                            GUI.color = CURRENT_COMPONENT_ENABLED_COLOR;
-                        }
-
-                        FontStyle oldFontStyle = labelStyle.fontStyle;
-                        labelStyle.fontStyle = FontStyle.Bold;
-                        //GUILayout.Label(currentType.FullName);
-                        GUILayout.Label("{" + currentType.Name + "}");
-                        labelStyle.fontStyle = oldFontStyle;
-
-                        GUI.color = oldColor;
                     }
 
                     if (showDetails || recursionLevel != 1)
@@ -1323,14 +1330,37 @@ namespace Anexas.DeviceTools
                                     int psmi = _particleSystemModulesDictionary.ContainsKey(propertyInfo.PropertyType) ? _particleSystemModulesDictionary[propertyInfo.PropertyType] : -1;
                                     if (psmi > -1)
                                     {
-                                        using (var verticalScopeModules = new GUILayout.VerticalScope("box"))
+                                        object value = propertyInfo.GetValue(obj);
+                                        if (value != null)
                                         {
+                                            Color oldGUIColor = GUI.color;
+
                                             using (var horizontalScopeModule = new GUILayout.HorizontalScope("box"))
                                             {
-                                                GUILayout.Space(GUI.skin.label.fontSize);
+                                                GUILayout.Space(GUI.skin.label.fontSize * 1.5f);
+
+                                                PropertyInfo enabledPropertyInfo = propertyInfo.PropertyType.GetProperty("enabled");
+                                                if (enabledPropertyInfo != null)
+                                                {
+                                                    bool oldEnabled = (bool)enabledPropertyInfo.GetValue(value);
+                                                    bool newEnabled = GUILayout.Toggle(oldEnabled, string.Empty);
+                                                    if (newEnabled != oldEnabled)
+                                                    {
+                                                        enabledPropertyInfo.SetValue(value, newEnabled);
+                                                    }
+
+                                                    if (!newEnabled)
+                                                    {
+                                                        GUI.color = Color.gray;
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    GUILayout.Space(GUI.skin.label.fontSize * 1.5f);
+                                                }
 
                                                 float oldFixedWidth = GUI.skin.button.fixedWidth;
-                                                GUI.skin.button.fixedWidth = GUI.skin.button.fontSize;
+                                                GUI.skin.button.fixedWidth = GUI.skin.button.fontSize * 1.5f;
                                                 string particleSystemModuleButtonString = (_showParticleSystemModuleIndex == (psmi + 1) ? BLACK_DOWN_TRIANGLE : BLACK_RIGHT_TRIANGLE);
                                                 if (GUILayout.Button(particleSystemModuleButtonString))
                                                 {
@@ -1345,14 +1375,29 @@ namespace Anexas.DeviceTools
                                                 }
                                                 GUI.skin.button.fixedWidth = oldFixedWidth;
 
+                                                Color oldGUIOldPSMHeadingColor = GUI.color;
+                                                FontStyle oldGUIOldPSMHeadingFontStyle = GUI.skin.label.fontStyle;
+                                                if (_showParticleSystemModuleIndex == (psmi + 1))
+                                                {
+                                                    GUI.color *= Color.yellow;
+                                                    GUI.skin.label.fontStyle = FontStyle.Bold;
+                                                }
                                                 GUILayout.Label(propertyInfo.PropertyType.Name);
+                                                GUI.skin.label.fontStyle = oldGUIOldPSMHeadingFontStyle;
+                                                GUI.color = oldGUIOldPSMHeadingColor;
                                             }
 
                                             // do type check and call this again
                                             if (_showParticleSystemModuleIndex == (psmi + 1))
                                             {
-                                                HandleMemberInfo(propertyInfo, obj, recursionLevel);
+                                                using (var horizontalScope = new GUILayout.HorizontalScope("box"))
+                                                {
+                                                    GUILayout.Space(GUI.skin.label.fontSize * 2);
+                                                    ShowPropertiesAndFieldsForType(propertyInfo.PropertyType, value, recursionLevel);
+                                                }
                                             }
+
+                                            GUI.color = oldGUIColor;
                                         }
                                     }
                                     else
@@ -1466,7 +1511,7 @@ namespace Anexas.DeviceTools
 
             using (var horizontalScope = new GUILayout.HorizontalScope("box"))
             {
-                GUILayout.Space(GUI.skin.label.fontSize);
+                GUILayout.Space(GUI.skin.label.fontSize * 1.5f);
 
                 if (!isType)
                 {
@@ -1501,6 +1546,7 @@ namespace Anexas.DeviceTools
                     }
                     else if (memberType.IsEnum)
                     {
+                        GUILayout.Label(memberType.Name + ".");
                         object enumOldObject = value;
                         string enumOldString = enumOldObject.ToString();
                         string enumNewString = GUILayout.TextField(enumOldString);
@@ -1716,7 +1762,7 @@ namespace Anexas.DeviceTools
                             physicsMaterials.Remove(memberInfo.Name);
                         }
                     }
-                    else if (memberType != null && !memberType.IsPrimitive)
+                    else if (memberType != null && !memberType.IsPrimitive && !value.ToString().Equals("null"))
                     {
                         Color oldGUIColor = GUI.color;
                         PropertyInfo enabledPropertyInfo = memberType.GetProperty("enabled");
@@ -1755,7 +1801,7 @@ namespace Anexas.DeviceTools
 
                         bool showDetails = _showUntilRecursion >= recursionLevel;
                         float oldButtonFixedWidth = GUI.skin.button.fixedWidth;
-                        GUI.skin.button.fixedWidth = 2 * GUI.skin.button.fontSize;
+                        GUI.skin.button.fixedWidth = GUI.skin.button.fontSize * 2;
                         string buttonString = recursionLevel.ToString() + ":" + (showDetails ? BLACK_DOWN_TRIANGLE : BLACK_RIGHT_TRIANGLE);
                         if (GUILayout.Button(buttonString))
                         {
@@ -1825,7 +1871,13 @@ namespace Anexas.DeviceTools
                                 {
                                     using (var verticalScopeVolumeProfile = new GUILayout.VerticalScope("box"))
                                     {
+                                        Color oldVolumeProfileNameColor = GUI.color;
+                                        FontStyle oldVolumeProfileNameFontStyle = GUI.skin.label.fontStyle;
+                                        GUI.skin.label.fontStyle = FontStyle.Bold;
+                                        GUI.color = Color.yellow;
                                         GUILayout.Label(volumeProfile.name);
+                                        GUI.skin.label.fontStyle = oldVolumeProfileNameFontStyle;
+                                        GUI.color = oldVolumeProfileNameColor;
 
                                         if (_showVolumeComponentIndex > volumeProfile.components.Count)
                                         {
@@ -1835,14 +1887,21 @@ namespace Anexas.DeviceTools
                                         // show every component separate
                                         for (int i = 0; i < volumeProfile.components.Count; i++)
                                         {
+                                            VolumeComponent volumeComponent = volumeProfile.components.ElementAt(i);
+
                                             using (var verticalScopeComponent = new GUILayout.VerticalScope("box"))
                                             {
-                                                VolumeComponent volumeComponent = volumeProfile.components.ElementAt(i);
+                                                Color oldGUIComponentColor = GUI.color;
                                                 using (var horizontalScopeItem = new GUILayout.HorizontalScope("box"))
                                                 {
+                                                    volumeComponent.active = (GUILayout.Toggle(volumeComponent.active, string.Empty));
+                                                    if (!volumeComponent.active)
+                                                    {
+                                                        GUI.color = Color.gray;
+                                                    }
 
                                                     float oldFixedWidth = GUI.skin.button.fixedWidth;
-                                                    GUI.skin.button.fixedWidth = GUI.skin.button.fontSize;
+                                                    GUI.skin.button.fixedWidth = GUI.skin.button.fontSize * 1.5f;
                                                     string volumeComponentButtonString = (_showVolumeComponentIndex == (i + 1) ? BLACK_DOWN_TRIANGLE : BLACK_RIGHT_TRIANGLE);
                                                     if (GUILayout.Button(volumeComponentButtonString))
                                                     {
@@ -1857,16 +1916,29 @@ namespace Anexas.DeviceTools
                                                     }
                                                     GUI.skin.button.fixedWidth = oldFixedWidth;
 
-                                                    bool oldActive = volumeComponent.active;
-                                                    volumeComponent.active = (GUILayout.Toggle(oldActive, string.Empty));
+                                                    Color oldGUIComponentHeadingColor = GUI.color;
+                                                    FontStyle oldGUIComponentHeadingFontStyle = GUI.skin.label.fontStyle;
+                                                    if (_showVolumeComponentIndex == i + 1)
+                                                    {
+                                                        GUI.color *= Color.yellow;
+                                                        GUI.skin.label.fontStyle = FontStyle.Bold;
+                                                    }
                                                     GUILayout.Label(volumeComponent.name);
+                                                    GUI.skin.label.fontStyle = oldGUIComponentHeadingFontStyle;
+                                                    GUI.color = oldGUIComponentHeadingColor;
                                                 }
 
                                                 // do type check and call this again
                                                 if (_showVolumeComponentIndex == (i + 1))
                                                 {
-                                                    ShowPropertiesAndFieldsForType(volumeComponent.GetType(), volumeComponent, recursionLevel);
+                                                    using (var horizontalScopeItem = new GUILayout.HorizontalScope("box"))
+                                                    {
+                                                        GUILayout.Space(GUI.skin.label.fontSize * 1.5f);
+                                                        ShowPropertiesAndFieldsForType(volumeComponent.GetType(), volumeComponent, recursionLevel);
+                                                    }
                                                 }
+
+                                                GUI.color = oldGUIComponentColor;
                                             }
                                         }
                                     }
@@ -2027,7 +2099,7 @@ namespace Anexas.DeviceTools
                     using (var horizontalScope = new GUILayout.HorizontalScope("box"))
                     {
                         float oldFixedWidth = buttonStyle.fixedWidth;
-                        buttonStyle.fixedWidth = buttonStyle.fontSize;
+                        buttonStyle.fixedWidth = buttonStyle.fontSize * 1.5f;
                         string buttonString = (_showComponentHandlerExternalDetails ? BLACK_DOWN_TRIANGLE : BLACK_RIGHT_TRIANGLE);
                         if (GUILayout.Button(buttonString))
                         {

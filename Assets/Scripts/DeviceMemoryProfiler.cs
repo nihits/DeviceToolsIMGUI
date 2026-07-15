@@ -19,6 +19,7 @@ namespace Anexas.DeviceTools
                 {
                     GameObject deviceMemoryProfiler = new GameObject("DeviceMemoryProfiler");
                     _instance = deviceMemoryProfiler.AddComponent<DeviceMemoryProfiler>();
+                    deviceMemoryProfiler.hideFlags = HideFlags.HideInHierarchy;
                     GameObject.DontDestroyOnLoad(deviceMemoryProfiler);
                 }
                 return _instance;
@@ -269,7 +270,7 @@ namespace Anexas.DeviceTools
 
             Cursor.lockState = CursorLockMode.None;
 
-            int fontSize = (UnityEngine.Device.Screen.width + UnityEngine.Device.Screen.height) / 75;
+            int fontSize = (int)((Screen.safeArea.width + Screen.safeArea.height) * (3.0f + Screen.safeArea.width/Screen.safeArea.height) / 300.0f);
 
             GUIStyle labelStyle = GUI.skin.label;
             GUIStyle labelStyle_Backup = new GUIStyle(labelStyle);
@@ -286,8 +287,8 @@ namespace Anexas.DeviceTools
             GUIStyle toggleStyle_Backup = new GUIStyle(toggleStyle);
             toggleStyle.fontSize = fontSize;
             toggleStyle.wordWrap = false;
-            toggleStyle.fixedWidth = fontSize;
-            toggleStyle.fixedHeight = fontSize;
+            toggleStyle.fixedWidth = fontSize * 1.5f;
+            toggleStyle.fixedHeight = fontSize * 1.5f;
             toggleStyle.border = new RectOffset(0, 0, 0, 0);
             toggleStyle.imagePosition = ImagePosition.ImageOnly;
             GUIStyle textFieldStyle = GUI.skin.textField;
