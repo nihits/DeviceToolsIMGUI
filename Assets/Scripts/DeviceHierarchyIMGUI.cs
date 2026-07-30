@@ -7,24 +7,24 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Rendering;
 
-namespace Anexas.DeviceTools
+namespace Anexas.DeviceToolsIMGUI
 {
     ///<summary>
     /// This class displays the Hierarchy Panel on Devices.
     ///</summary>
-    public class DeviceHierarchy : MonoBehaviour
+    public class DeviceHierarchyIMGUI : MonoBehaviour
     {
-        private static DeviceHierarchy _instance = null;
-        public static DeviceHierarchy Instance
+        private static DeviceHierarchyIMGUI _instance = null;
+        public static DeviceHierarchyIMGUI Instance
         {
             get
             {
                 if (_instance == null)
                 {
-                    GameObject deviceHierarchy = new GameObject("DeviceHierarchy");
-                    _instance = deviceHierarchy.AddComponent<DeviceHierarchy>();
-                    deviceHierarchy.hideFlags = HideFlags.HideInHierarchy;
-                    GameObject.DontDestroyOnLoad(deviceHierarchy);
+                    GameObject deviceHierarchyIMGUI = new GameObject("DeviceHierarchyIMGUI");
+                    _instance = deviceHierarchyIMGUI.AddComponent<DeviceHierarchyIMGUI>();
+                    deviceHierarchyIMGUI.hideFlags = HideFlags.HideInHierarchy;
+                    GameObject.DontDestroyOnLoad(deviceHierarchyIMGUI);
                 }
                 return _instance;
             }
@@ -73,7 +73,7 @@ namespace Anexas.DeviceTools
         static private string WHITE_LEFT_TRIANGLE = "\u25C1";
         static private string WHITE_RIGHT_TRIANGLE = "\u25B7";
 
-        static private string COMPONENT_HANDLER_EXTERNAL_CLASS_NAME = "DeviceHierarchyComponentHandlerExternal";
+        static private string COMPONENT_HANDLER_EXTERNAL_CLASS_NAME = "DeviceHierarchyIMGUIComponentHandlerExternal";
         static private string COMPONENT_HANDLER_METHOD_NAME = "HandleComponent";
 
         private Scene _dontDestroyOnLoadScene;
@@ -873,7 +873,7 @@ namespace Anexas.DeviceTools
                         labelStyle.fontSize = fontSize / 2;
                         bool oldStretchWidth = labelStyle.stretchWidth;
                         labelStyle.stretchWidth = true;
-                        GUILayout.Label("Device Hierarchy v1.1.15 \u00A9 2026 Anexas, All Rights Reserved.");
+                        GUILayout.Label("Device Hierarchy IMGUI v1.2.0 \u00A9 2026 Anexas, All Rights Reserved.");
                         labelStyle.stretchWidth = oldStretchWidth;
                         labelStyle.fontSize = oldFontSize;
                     }

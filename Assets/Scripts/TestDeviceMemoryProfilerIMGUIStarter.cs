@@ -5,17 +5,17 @@ using UnityEngine.InputSystem;
 
 namespace Anexas.Test
 {
-    public class TestDeviceHierarchyStarter : MonoBehaviour
+    public class TestDeviceMemoryProfilerIMGUIStarter : MonoBehaviour
     {
-        private void ToggleDeviceHierarchy()
+        private void ToggleDeviceMemoryProfilerIMGUI()
         {
-            Anexas.DeviceTools.DeviceHierarchy.Instance.Show = !Anexas.DeviceTools.DeviceHierarchy.Instance.Show;
+            Anexas.DeviceToolsIMGUI.DeviceMemoryProfilerIMGUI.Instance.Show = !Anexas.DeviceToolsIMGUI.DeviceMemoryProfilerIMGUI.Instance.Show;
         }
 
 #if ENABLE_LEGACY_INPUT_MANAGER
         private void OnMouseDown()
         {
-            ToggleDeviceHierarchy();
+            ToggleDeviceMemoryProfilerIMGUI();
         }
 #elif ENABLE_INPUT_SYSTEM
         public void OnClick(InputValue value)
@@ -23,7 +23,7 @@ namespace Anexas.Test
             if (!value.isPressed)
             {
                 Vector2 position = (Touchscreen.current != null && Touchscreen.current.enabled) ?
-                                        Touchscreen.current.primaryTouch.position.ReadValue(): 
+                                        Touchscreen.current.primaryTouch.position.ReadValue() :
                                             Mouse.current.position.ReadValue();
 
                 if (Camera.main != null)
@@ -35,7 +35,7 @@ namespace Anexas.Test
                     {
                         if (hit.collider.gameObject == gameObject)
                         {
-                            ToggleDeviceHierarchy();
+                            ToggleDeviceMemoryProfilerIMGUI();
                         }
                     }
                 }
@@ -48,17 +48,17 @@ namespace Anexas.Test
             bool keyPressed = false;
 
 #if ENABLE_LEGACY_INPUT_MANAGER
-            keyPressed |= Input.GetKeyDown(KeyCode.Quote);
+            keyPressed |= Input.GetKeyDown(KeyCode.BackQuote);
 #elif ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null)
             {
-                keyPressed |= Keyboard.current.quoteKey.wasPressedThisFrame;
+                keyPressed |= Keyboard.current.backquoteKey.wasPressedThisFrame;
             }
 #endif
 
             if (keyPressed)
             {
-                ToggleDeviceHierarchy();
+                ToggleDeviceMemoryProfilerIMGUI();
             }
         }
     }

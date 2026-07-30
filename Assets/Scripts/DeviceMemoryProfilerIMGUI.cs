@@ -3,24 +3,24 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Profiling;
 
-namespace Anexas.DeviceTools
+namespace Anexas.DeviceToolsIMGUI
 {
     ///<summary>
     /// This class lists Unity Objects and how much memory they consume.
     ///</summary>
-    public class DeviceMemoryProfiler : MonoBehaviour
+    public class DeviceMemoryProfilerIMGUI : MonoBehaviour
     {
-        private static DeviceMemoryProfiler _instance = null;
-        public static DeviceMemoryProfiler Instance
+        private static DeviceMemoryProfilerIMGUI _instance = null;
+        public static DeviceMemoryProfilerIMGUI Instance
         {
             get
             {
                 if (_instance == null)
                 {
-                    GameObject deviceMemoryProfiler = new GameObject("DeviceMemoryProfiler");
-                    _instance = deviceMemoryProfiler.AddComponent<DeviceMemoryProfiler>();
-                    deviceMemoryProfiler.hideFlags = HideFlags.HideInHierarchy;
-                    GameObject.DontDestroyOnLoad(deviceMemoryProfiler);
+                    GameObject deviceMemoryProfilerIMGUI = new GameObject("DeviceMemoryProfilerIMGUI");
+                    _instance = deviceMemoryProfilerIMGUI.AddComponent<DeviceMemoryProfilerIMGUI>();
+                    deviceMemoryProfilerIMGUI.hideFlags = HideFlags.HideInHierarchy;
+                    GameObject.DontDestroyOnLoad(deviceMemoryProfilerIMGUI);
                 }
                 return _instance;
             }
@@ -666,7 +666,7 @@ namespace Anexas.DeviceTools
                     GUILayout.Space(horizontalPadding);
                     int oldFontSize = labelStyle.fontSize;
                     labelStyle.fontSize = fontSize / 2;
-                    GUILayout.Label("Device Memory Profiler v1.1.15 \u00A9 2026 Anexas, All Rights Reserved.");
+                    GUILayout.Label("Device Memory Profiler IMGUI v1.2.0 \u00A9 2026 Anexas, All Rights Reserved.");
                     labelStyle.fontSize = oldFontSize;
                 }
             }

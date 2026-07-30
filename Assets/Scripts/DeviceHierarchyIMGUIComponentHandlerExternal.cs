@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace YourCompany.NameSpace
 {
-    public static class DeviceHierarchyComponentHandlerExternal
+    public static class DeviceHierarchyIMGUIComponentHandlerExternal
     {
         static List<Material> globalMaterials = new List<Material>();
         static List<Material> globalSharedMaterials = new List<Material>();
