@@ -49,7 +49,7 @@ namespace Anexas.DeviceTools
                         QualitySettings.vSyncCount = _originalVSync;
                         Application.targetFrameRate = _originalTargetFrameRate;
                     }
-                    _minimize = false;
+                    //_minimize = false;
                 }
                 _show = value;
             }
@@ -230,7 +230,7 @@ namespace Anexas.DeviceTools
                     SelectGameObject(false);
                     QualitySettings.vSyncCount = _originalVSync;
                     Application.targetFrameRate = _originalTargetFrameRate;
-                    _minimize = false;
+                    //_minimize = false;
                     goto ResetStylesAndReturn;
                 }
 
