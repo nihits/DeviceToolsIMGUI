@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.Profiling;
 
@@ -10,6 +11,17 @@ namespace Anexas.DeviceToolsIMGUI
     ///</summary>
     public class DeviceMemoryProfilerIMGUI : MonoBehaviour
     {
+        // Some colors are not available in Unity 2022.
+
+        // Color Preset of @@RGBA(1f, 0.5490196f, 0f, 1f)@@
+        public static Color color_darkOrange { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(1f, 0.5490196f, 0f, 1f); }
+        // Color Preset of @@RGBA(1f, 0.6470588f, 0f, 1f)@@
+        public static Color color_orange { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(1f, 0.6470588f, 0f, 1f); }
+        // Color Preset of @@RGBA(1f, 0.2705882f, 0f, 1f)@@
+        public static Color color_orangeRed { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(1f, 0.2705882f, 0f, 1f); }
+        // Color Preset of @@RGBA(0.8627452f, 0.1921569f, 0.1960784f, 1f)@@
+        public static Color color_softRed { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(0.8627452f, 0.1921569f, 0.1960784f, 1f); }
+
         private static DeviceMemoryProfilerIMGUI _instance = null;
         public static DeviceMemoryProfilerIMGUI Instance
         {
@@ -321,7 +333,7 @@ namespace Anexas.DeviceToolsIMGUI
                     GUILayout.Space(horizontalPadding);
 
                     Color oldColor = GUI.color;
-                    GUI.color = Color.softRed;
+                    GUI.color = color_softRed;
                     _show = GUILayout.Toggle(_show, string.Empty);
                     GUI.color = oldColor;
                     if (!_show)
@@ -348,7 +360,7 @@ namespace Anexas.DeviceToolsIMGUI
                     if (!_classNameWasOk)
                     {
                         textFieldStyle.fontStyle = FontStyle.BoldAndItalic;
-                        GUI.color = Color.orangeRed;
+                        GUI.color = color_orangeRed;
                     }
 
                     _className = GUILayout.TextField(_className);
@@ -406,7 +418,7 @@ namespace Anexas.DeviceToolsIMGUI
                                     _pageNum = totalPages - 1;
 
                                 if (_pageNum == 0)
-                                    GUI.backgroundColor = Color.softRed;
+                                    GUI.backgroundColor = color_softRed;
                                 float buttonWidth = 3 * fontSize;
                                 buttonStyle.fixedWidth = buttonWidth;
                                 if (GUILayout.Button(BLACK_LEFT))
@@ -433,7 +445,7 @@ namespace Anexas.DeviceToolsIMGUI
                                 GUILayout.Label(totalPages.ToString());
 
                                 if (_pageNum == (totalPages - 1))
-                                    GUI.backgroundColor = Color.softRed;
+                                    GUI.backgroundColor = color_softRed;
                                 if (GUILayout.Button(BLACK_RIGHT))
                                 {
                                     if (_pageNum < (totalPages - 1))
@@ -563,15 +575,15 @@ namespace Anexas.DeviceToolsIMGUI
                                 }
                                 else if (obj.size >= 52428800)
                                 {
-                                    GUI.color = Color.orangeRed;
+                                    GUI.color = color_orangeRed;
                                 }
                                 else if (obj.size >= 10485760)
                                 {
-                                    GUI.color = Color.darkOrange;
+                                    GUI.color = color_darkOrange;
                                 }
                                 else if (obj.size >= 5242880)
                                 {
-                                    GUI.color = Color.orange;
+                                    GUI.color = color_orange;
                                 }
                                 else if (obj.size >= 1048576)
                                 {
@@ -605,7 +617,7 @@ namespace Anexas.DeviceToolsIMGUI
                                 }
                                 else
                                 {
-                                    GUI.color = Color.orange;
+                                    GUI.color = color_orange;
                                     guiContent = new GUIContent("<No Name>");
                                 }
                                 labelStyle.alignment = TextAnchor.UpperLeft;
@@ -666,7 +678,7 @@ namespace Anexas.DeviceToolsIMGUI
                     GUILayout.Space(horizontalPadding);
                     int oldFontSize = labelStyle.fontSize;
                     labelStyle.fontSize = fontSize / 2;
-                    GUILayout.Label("Device Memory Profiler IMGUI v1.2.0 \u00A9 2026 Anexas, All Rights Reserved.");
+                    GUILayout.Label("Device Memory Profiler IMGUI v1.2.1 \u00A9 2026 Anexas, All Rights Reserved.");
                     labelStyle.fontSize = oldFontSize;
                 }
             }

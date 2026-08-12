@@ -14,6 +14,29 @@ namespace Anexas.DeviceToolsIMGUI
     ///</summary>
     public class DeviceHierarchyIMGUI : MonoBehaviour
     {
+        // Some colors are not available in Unity 2022.
+
+        // Color Preset of @@RGBA(0.5411765f, 0.1686275f, 0.8862746f, 1f)@@
+        public static Color color_blueViolet { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(0.5411765f, 0.1686275f, 0.8862746f, 1f); }
+        // Color Preset of @@RGBA(0.3921569f, 0.5843138f, 0.9294118f, 1f)@@
+        public static Color color_cornflowerBlue { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(0.3921569f, 0.5843138f, 0.9294118f, 1f); }
+        // Color Preset of @@RGBA(0.6627451f, 0.6627451f, 0.6627451f, 1f)@@
+        public static Color color_darkGray { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(0.6627451f, 0.6627451f, 0.6627451f, 1f); }
+        // Color Preset of @@RGBA(1f, 0.5490196f, 0f, 1f)@@
+        public static Color color_darkOrange { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(1f, 0.5490196f, 0f, 1f); }
+        // Color Preset of @@RGBA(1f, 0.4117647f, 0.7058824f, 1f)@@
+        public static Color color_hotPink { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(1f, 0.4117647f, 0.7058824f, 1f); }
+        // Color Preset of @@RGBA(0.8274511f, 0.8274511f, 0.8274511f, 1f)@@
+        public static Color color_lightGray { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(0.8274511f, 0.8274511f, 0.8274511f, 1f); }
+        // Color Preset of @@RGBA(1f, 0.6470588f, 0f, 1f)@@
+        public static Color color_orange { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(1f, 0.6470588f, 0f, 1f); }
+        // Color Preset of @@RGBA(1f, 0.2705882f, 0f, 1f)@@
+        public static Color color_orangeRed { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(1f, 0.2705882f, 0f, 1f); }
+        // Color Preset of @@RGBA(0.254902f, 0.4117647f, 0.882353f, 1f)@@
+        public static Color color_royalBlue { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(0.254902f, 0.4117647f, 0.882353f, 1f); }
+        // Color Preset of @@RGBA(0.8627452f, 0.1921569f, 0.1960784f, 1f)@@
+        public static Color color_softRed { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => new Color(0.8627452f, 0.1921569f, 0.1960784f, 1f); }
+
         private static DeviceHierarchyIMGUI _instance = null;
         public static DeviceHierarchyIMGUI Instance
         {
@@ -82,11 +105,11 @@ namespace Anexas.DeviceToolsIMGUI
         private Component _currentComponent = null;
         private Vector2 _scrollPosition;
 
-        private Color CURRENT_GAME_OBJECT_COLOR = Color.orange;
-        private Color CURRENT_GAME_OBJECT_ACTIVE_COLOR = Color.orange;
-        private Color CURRENT_GAME_OBJECT_INACTIVE_COLOR = Color.orangeRed;
-        private Color CURRENT_COMPONENT_ENABLED_COLOR = Color.cornflowerBlue;
-        private Color CURRENT_COMPONENT_DISABLED_COLOR = Color.royalBlue;
+        private Color CURRENT_GAME_OBJECT_COLOR = color_orange;
+        private Color CURRENT_GAME_OBJECT_ACTIVE_COLOR = color_orange;
+        private Color CURRENT_GAME_OBJECT_INACTIVE_COLOR = color_orangeRed;
+        private Color CURRENT_COMPONENT_ENABLED_COLOR = color_cornflowerBlue;
+        private Color CURRENT_COMPONENT_DISABLED_COLOR = color_royalBlue;
 
         private bool _showCurrentGameObjectInColor = true;
 
@@ -222,7 +245,7 @@ namespace Anexas.DeviceToolsIMGUI
                 GUILayout.Space(horizontalPadding);
 
                 Color oldColor = GUI.color;
-                GUI.color = Color.softRed;
+                GUI.color = color_softRed;
                 _show = GUILayout.Toggle(_show, string.Empty);
                 GUI.color = oldColor;
                 if (!_show)
@@ -873,7 +896,7 @@ namespace Anexas.DeviceToolsIMGUI
                         labelStyle.fontSize = fontSize / 2;
                         bool oldStretchWidth = labelStyle.stretchWidth;
                         labelStyle.stretchWidth = true;
-                        GUILayout.Label("Device Hierarchy IMGUI v1.2.0 \u00A9 2026 Anexas, All Rights Reserved.");
+                        GUILayout.Label("Device Hierarchy IMGUI v1.2.1 \u00A9 2026 Anexas, All Rights Reserved.");
                         labelStyle.stretchWidth = oldStretchWidth;
                         labelStyle.fontSize = oldFontSize;
                     }
@@ -1075,11 +1098,11 @@ namespace Anexas.DeviceToolsIMGUI
             }
             else if (fpsValue >= 200.0f)
             {
-                return Color.Lerp(Color.blueViolet, Color.magenta, (fpsValue - 200.0f)/300.0f);
+                return Color.Lerp(color_blueViolet, Color.magenta, (fpsValue - 200.0f)/300.0f);
             }
             else if (fpsValue >= 100.0f)
             {
-                return Color.Lerp(Color.cyan, Color.blueViolet, (fpsValue - 100.0f)/100.0f);
+                return Color.Lerp(Color.cyan, color_blueViolet, (fpsValue - 100.0f)/100.0f);
             }
             else if (fpsValue >= 60.0f)
             {
@@ -1091,15 +1114,15 @@ namespace Anexas.DeviceToolsIMGUI
             }
             else if (fpsValue >= 20.0f)
             {
-                return Color.Lerp(Color.orange, Color.yellow, (fpsValue - 20.0f)/10.0f);
+                return Color.Lerp(color_orange, Color.yellow, (fpsValue - 20.0f)/10.0f);
             }
             else if (fpsValue >= 15.0f)
             {
-                return Color.Lerp(Color.orangeRed, Color.orange, (fpsValue - 10.0f)/5.0f);
+                return Color.Lerp(color_orangeRed, color_orange, (fpsValue - 10.0f)/5.0f);
             }
             else if (fpsValue >= 10.0f)
             {
-                return Color.Lerp(Color.red, Color.orangeRed, (fpsValue - 10.0f)/5.0f);
+                return Color.Lerp(Color.red, color_orangeRed, (fpsValue - 10.0f)/5.0f);
             }
             else
             {
@@ -1441,7 +1464,6 @@ namespace Anexas.DeviceToolsIMGUI
             }
         }
 
-        private Dictionary<string, PhysicsMaterial> physicsMaterials = new Dictionary<string, PhysicsMaterial>();
         private int _showUntilRecursion = 0;
         private int _arrayIndex = 0;
 
@@ -1742,25 +1764,9 @@ namespace Anexas.DeviceToolsIMGUI
                             GUILayout.Label(texture);
                         }
                     }
-                    else if (memberType == typeof(PhysicsMaterial))
+                    else if (memberType.Name == "PhysicsMaterial") // not available in Unity 2022
                     {
-                        if (Event.current.type == EventType.Layout)
-                        {
-                            physicsMaterials[memberInfo.Name] = (PhysicsMaterial)value;
-
-                            if (value != null)
-                            {
-                                GUILayout.Label(value.ToString());
-                            }
-                        }
-                        else if (Event.current.type == EventType.Repaint && physicsMaterials.ContainsKey(memberInfo.Name))
-                        {
-                            if (value != null && value == (object)physicsMaterials[memberInfo.Name])
-                            {
-                                GUILayout.Label(value.ToString());
-                            }
-                            physicsMaterials.Remove(memberInfo.Name);
-                        }
+                        GUILayout.Label(value.ToString());
                     }
                     else if (memberType != null && !memberType.IsPrimitive && !value.ToString().Equals("null"))
                     {
@@ -1961,13 +1967,11 @@ namespace Anexas.DeviceToolsIMGUI
                                     GUILayout.Label(matrix4X4.ToString());
                                 }
                             }
-                            else if (memberType == typeof(TransformHandle))
+                            else if (memberType.Name == "TransformHandle") // not available in Unity 2022
                             {
-                                TransformHandle transformHandle = (TransformHandle)value;
-
-                                if (!default(TransformHandle).Equals(transformHandle))
+                                if (!Activator.CreateInstance(memberType).Equals(value))
                                 {
-                                    ShowPropertiesAndFieldsForType(memberType, transformHandle, recursionLevel);
+                                    ShowPropertiesAndFieldsForType(memberType, value, recursionLevel);
                                 }
                                 else
                                 {
@@ -1998,7 +2002,7 @@ namespace Anexas.DeviceToolsIMGUI
                                         using (var verticalScopeMesh = new GUILayout.VerticalScope("box"))
                                         {
                                             Color oldLabelColor = GUI.color;
-                                            GUI.color = Color.orangeRed;
+                                            GUI.color = color_orangeRed;
                                             GUILayout.Label("In mesh '" + mesh.name + "' isReadable is false.");
                                             GUILayout.Label("Read / Write must be enabled in import settings.");
                                             GUI.color = oldLabelColor;

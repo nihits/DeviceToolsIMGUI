@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace Anexas.Test
 {
-    public class TestDeviceHierarchyStarter : MonoBehaviour
+    public class TestDeviceHierarchyIMGUIStarter : MonoBehaviour
     {
         private void ToggleDeviceHierarchyIMGUI()
         {
