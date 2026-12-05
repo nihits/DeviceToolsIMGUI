@@ -678,7 +678,7 @@ namespace Anexas.DeviceToolsIMGUI
                     GUILayout.Space(horizontalPadding);
                     int oldFontSize = labelStyle.fontSize;
                     labelStyle.fontSize = fontSize / 2;
-                    GUILayout.Label("Device Memory Profiler IMGUI v1.2.6 \u00A9 2026 Anexas, All Rights Reserved.");
+                    GUILayout.Label("Device Memory Profiler IMGUI v1.2.7 \u00A9 2026 Anexas, All Rights Reserved.");
                     labelStyle.fontSize = oldFontSize;
                 }
             }
